@@ -7,6 +7,7 @@ public static class AvatarFileStore
     public static async Task<List<Avatar>> LoadAvatarsAsync(string path)
     {
         var avatars = new List<Avatar>();
+        var avatarIds = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var line in await File.ReadAllLinesAsync(path, Encoding.UTF8))
         {
@@ -27,7 +28,10 @@ public static class AvatarFileStore
                 continue;
             }
 
-            avatars.Add(new Avatar(id, name));
+            if (avatarIds.Add(id))
+            {
+                avatars.Add(new Avatar(id, name));
+            }
         }
 
         return avatars;
